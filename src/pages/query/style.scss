@@ -1,0 +1,45 @@
+.query-builder {
+	flex-grow: 1;
+	gap: 2em;
+	
+	.content {
+		flex-direction: column;
+		flex: 1;
+		gap: 1em;
+		
+		.queries {
+			flex-direction: column;
+			flex-grow: 1;
+			gap: 1em;
+			overflow-y: auto;
+
+			.query {
+				.title {
+					width: 50%;
+					height: 1.5em;
+					text-align: center;
+					background-color: transparent;
+					border-radius: 0.3em;
+					border: 1px solid transparent;
+					color: #565656;
+					outline: none;
+					
+					&::placeholder {
+						color: #323232;
+					}
+
+					&:focus {
+						background-color: #202020;
+						border: 1px solid #1d1d1d;
+					}
+				}
+			}
+		}
+	}
+
+	.result-code {
+		flex-direction: column;
+		flex: 1;
+		gap: 1em;
+	}
+}
