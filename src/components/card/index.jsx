@@ -12,9 +12,9 @@ export const CardHeader = ({ children }) => {
 	);
 };
 
-const Card = ({ className, children }) => {
+const Card = ({ className, children, active=false }) => {
 	return (
-		<div className={parse("card", className)} tabIndex={0}>
+		<div className={parse("card", className, { active })} tabIndex={0}>
 			{children}
 		</div>
 	);

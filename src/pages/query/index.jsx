@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FaRegCircleXmark } from "react-icons/fa6";
 import "./style.scss";
 
+import { queryToText } from "../../utils/code";
 import Button from "../../components/button";
 import Code from "../../components/code";
 import Card, { CardHeader } from "../../components/card";
@@ -12,42 +13,6 @@ const db = getFirestore(app);
 // Import this functions.
 import { doc, getDoc } from "firebase/firestore";`;
 
-const tipCodeFormatted = `<span class="comment">// Remember to initialize the Firestore Database first.</span>
-<span class="keyword">const</span> db = <span class="keyword function">getFirestore</span>(app);
-
-<span class="comment">// Import this functions.</span>
-<span class="keyword control">import</span> { doc, getDoc } <span class="keyword control">from</span> <span class="variable string">"firebase/firestore"</span>;`;
-
-const mockCode = `try {
-    const ref = doc(db, "myCollection", "docId");
-    const snapshot = await getDoc(ref);
-    
-    if (snapshot.exists()) {
-        setData(snapshot.data());
-    } else {
-        setData(null);
-        alert("No document found");
-    }
-} catch (error) {
-    console.error(error);
-    alert("Error fetching document");
-}`;
-
-const mockCodeFormatted = `<span class="keyword control">try</span> {
-    <span class="keyword">const</span> ref = <span class="keyword function">doc</span>(db, <span class="variable string">"myCollection"</span>, <span class="variable string">"docId"}"</span>);
-    <span class="keyword">const</span> snapshot = <span class="keyword control">await</span> <span class="keyword function">getDoc</span>(ref);
-    
-    <span class="keyword control">if</span> (snapshot.<span class="keyword function">exists</span>()) {
-        <span class="keyword function">setData</span>(snapshot.<span class="keyword function">data</span>());
-    } <span class="keyword control">else</span> {
-        <span class="keyword function">setData</span>(<span class="keyword">null</span>);
-        <span class="keyword function">alert</span>(<span class="variable string">"No document found"</span>);
-    }
-} <span class="keyword control">catch</span> (error) {
-    <span class="keyword">console</span>.<span class="keyword function">error</span>(error);
-    <span class="keyword function">alert</span>(<span class="variable string">"Error fetching document"</span>);
-}`;
-
 const conditionTemplate = {
 	field: "",
 	comparision: "",
@@ -55,14 +20,17 @@ const conditionTemplate = {
 };
 
 const queryTemplate = {
-	header: {
-		title: ""
+	config: {
+		title: "",
+		active: true
 	},
 	path: {
 		collection: "",
 		docId: ""
 	},
-	conditions: [],
+	conditions: [
+		{...conditionTemplate}
+	],
 	orderBy: {
 		value: "asc",
 		checked: false
@@ -125,49 +93,49 @@ const Condition = ({ field, comparision, value, index }) => {
 };
 
 const Query = ({ data, setData, index, isLast=false }) => {
-	const { header, path, conditions, orderBy, limit, fields, stop } = data;
+	const { config, path, conditions, orderBy, limit, fields, stop } = data;
 	const { collection, docId } = path;
 
-	const addCondition = () => {
+	const handleAddCondition = () => {
 		const newConditions = JSON.parse(JSON.stringify(conditions));
 		newConditions.push({...conditionTemplate});
 
 		setData(newConditions, [index], "conditions");
 	};
 
-	const updateData = (value, path, element) => {
+	const handleUpdateData = (value, path, element) => {
 		setData(value, [index, path], element);
 	};
 	
 	return (
-		<Card className="query">
+		<Card className="query" active={config.active}>
 			<CardHeader>
 				<input
 					className="title"
 					type="text"
 					placeholder="My query"
-					value={header.title}
-					onChange={event => updateData(event.target.value, "header", "title")} />
+					value={config.title}
+					onChange={event => handleUpdateData(event.target.value, "config", "title")} />
 			</CardHeader>
 			<div className="row">
 				<input
 					type="text"
 					value={collection}
 					placeholder="Collection*"
-					onChange={event => updateData(event.target.value, "path", "collection")}
+					onChange={event => handleUpdateData(event.target.value, "path", "collection")}
 					autoFocus />
 				<input
 					type="text"
 					value={docId}
 					placeholder="Document ID (keep in blank to fetch more than one)"
-					onChange={event => updateData(event.target.value, "path", "docId")} />
+					onChange={event => handleUpdateData(event.target.value, "path", "docId")} />
 			</div>
 			<div className="active">
 				{!docId && <>
 					<div className="row">
 						<div className="conditions">
 							{conditions.map((con, index) => <Condition  index={index} key={index} />)}
-							<Button onClick={addCondition}>
+							<Button onClick={handleAddCondition}>
 							+ Add condition
 							</Button>
 						</div>
@@ -177,7 +145,7 @@ const Query = ({ data, setData, index, isLast=false }) => {
 							<input
 								type="checkbox"
 								checked={orderBy.checked}
-								onChange={event => updateData(event.target.checked, "orderBy", "checked")} />
+								onChange={event => handleUpdateData(event.target.checked, "orderBy", "checked")} />
 							<span>Order By</span>
 							<select disabled={!orderBy.checked}>
 								<option value="asc">Ascending</option>
@@ -188,12 +156,12 @@ const Query = ({ data, setData, index, isLast=false }) => {
 							<input
 								type="checkbox"
 								checked={limit.checked}
-								onChange={event => updateData(event.target.checked, "limit", "checked")} />
+								onChange={event => handleUpdateData(event.target.checked, "limit", "checked")} />
 							<span>Limit</span>
 							<input
 								type="number"
 								value={limit.value}
-								onChange={event => updateData(event.target.value, "limit", "value")}
+								onChange={event => handleUpdateData(event.target.value, "limit", "value")}
 								disabled={!limit.checked} />
 						</label>
 					</div>
@@ -203,12 +171,12 @@ const Query = ({ data, setData, index, isLast=false }) => {
 						<input
 							type="checkbox"
 							checked={fields.checked}
-							onChange={event => updateData(event.target.checked, "fields", "checked")} />
+							onChange={event => handleUpdateData(event.target.checked, "fields", "checked")} />
 						<input
 							type="text"
 							value={fields.value}
 							placeholder="Add the fields you want to return. I.e: field1, field2, etc."
-							onChange={event => updateData(event.target.checked, "fields", "value")}
+							onChange={event => handleUpdateData(event.target.checked, "fields", "value")}
 							disabled={!fields.checked} />
 					</label>
 				</div> */}
@@ -217,7 +185,7 @@ const Query = ({ data, setData, index, isLast=false }) => {
 						<input
 							type="checkbox"
 							checked={stop.checked}
-							onChange={event => updateData(event.target.checked, "stop", "checked")} />
+							onChange={event => handleUpdateData(event.target.checked, "stop", "checked")} />
 						<span>Stop the query if there's an error.</span>
 					</label>
 				</div>}
@@ -275,8 +243,8 @@ const QueryBuilder = () => {
 				</Button>
 			</div>
 			<div className="result-code">
-				<Code text={tipCodeFormatted} />
-				<Code text={mockCode} expand />
+				<Code text={tipCode} />
+				<Code text={queryToText(queries)} expand />
 			</div>
 		</div>
 	);

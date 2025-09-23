@@ -135,7 +135,7 @@ const Rule = ({ data, setRule }) => {
 	};
 
 	return (
-		<Card className="rule">
+		<Card className="rule" active={active}>
 			<CardHeader />
 			<div className="row">
 				{/* <DropDown
@@ -203,7 +203,7 @@ const Rules = () => {
 				<Button onClick={handleAddRule}>+ Add rule</Button>
 			</div>
 			<div className="result-code">
-				<Code text={getRules(rules)} expand />
+				<Code text={getRules(rules)} type="rules" expand />
 			</div>
 		</div>
 	);

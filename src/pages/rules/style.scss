@@ -8,17 +8,11 @@
 		gap: 1em;
 		
 		.rules {
-			display: flex;
 			flex-direction: column;
+			flex-grow: 1;
 			gap: 1em;
-			list-style-type: none;
 			
 			.rule {
-				background-color: #242424;
-				border: 1px solid #323232;
-				border-radius: 0.5em;
-				box-shadow: 0px 4px 12px -4px rgb(black, 0.3);
-
 				.options {
 					gap: 1em;
 				}
